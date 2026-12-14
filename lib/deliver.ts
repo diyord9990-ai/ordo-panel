@@ -48,10 +48,15 @@ export async function deliver(messageId: number): Promise<{ ok: boolean; error?:
     } else {
       const fd = new FormData();
       fd.append("chat_id", String(chat_id));
-      fd.append(m.type === "photo" ? "photo" : "document", blob, m.file_name || "file");
+      // Голосовые: sendVoice принимает OGG/Opus, MP3, M4A; остальное (webm) — документом
+      const name = (m.file_name || "file").toLowerCase();
+      const voiceOk = m.type === "voice" && /\.(ogg|oga|opus|mp3|m4a)$/.test(name);
+      const [method, field] =
+        m.type === "photo" ? ["sendPhoto", "photo"] : voiceOk ? ["sendVoice", "voice"] : ["sendDocument", "document"];
+      fd.append(field, blob, m.file_name || "file");
       if (m.text) fd.append("caption", m.text);
       if (reply) fd.append("reply_parameters", JSON.stringify(reply));
-      res = await tg(m.type === "photo" ? "sendPhoto" : "sendDocument", fd);
+      res = await tg(method, fd);
     }
   }
 

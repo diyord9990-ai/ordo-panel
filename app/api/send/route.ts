@@ -5,7 +5,7 @@ import { LIMITS } from "@/lib/telegram";
 
 export const maxDuration = 60;
 
-type UploadedFile = { path: string; name: string; size: number; photo: boolean };
+type UploadedFile = { path: string; name: string; size: number; photo: boolean; voice?: boolean };
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (text && !asCaption) rows.push({ type: "text", text });
   files.forEach((f, i) =>
     rows.push({
-      type: f.photo ? "photo" : "document",
+      type: f.photo ? "photo" : f.voice ? "voice" : "document",
       text: asCaption && i === 0 ? text : null,
       file_path: f.path,
       file_name: f.name,
